@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Aivee Aktar’s portfolio of software engineering, applied machine learning, and computer graphics projects.">
+<title>Aivee Aktar | Portfolio</title>
+<link rel="stylesheet" href="styles.css">
+<script defer src="projects.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top wrap">
+  <a href="#" class="brand"><span class="mark">A</span> Aivee Aktar</a>
+  <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#about">About</a><a href="aivee-aktar-resume.pdf">Résumé</a></nav>
+</header>
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Computer Science &amp; Engineering student</p>
+        <h1>Aivee<br><em>Aktar.</em></h1>
+        <p class="intro">I build full-stack applications and explore machine learning and real-time graphics through hands-on projects.</p>
+        <a class="button primary" href="#work">Explore my work</a>
+      </div>
+      <div class="card-area">
+        <div class="card-deck" aria-label="Explore a project by discipline">
+          <a class="specimen specimen-code" href="#thesismate" draggable="true" data-project="thesismate"><span class="glyph" aria-hidden="true">{ }</span><span>Software</span></a>
+          <a class="specimen specimen-data" href="#classification" draggable="true" data-project="classification"><span class="glyph nodes" aria-hidden="true"><i></i><i></i><i></i></span><span>Machine learning</span></a>
+          <a class="specimen specimen-orbit" href="#solar" draggable="true" data-project="solar"><span class="glyph planet" aria-hidden="true"></span><span>Graphics</span></a>
+        </div>
+        <p id="card-drop" class="drop">Pick a card, or drop one here</p>
+      </div>
+    </div>
+  </section>
+  <div class="proof"><div class="wrap proof-inner"><span><strong>BRAC University</strong> · CSE ’27</span><span><strong>70</strong> ThesisMate unit tests</span><span><strong>98.48%</strong> classifier test F1</span></div></div>
+  <section id="work" class="work wrap">
+    <div class="section-head"><div><p class="eyebrow">Portfolio</p><h2>Selected work</h2></div><p>Explore the problem, my contribution, and what each project delivered.</p></div>
+    <div id="projects" class="projects"></div>
+  </section>
+  <section id="about" class="about"><div class="wrap about-grid">
+    <div><p class="eyebrow">About me</p><h2>Curious across the stack.</h2></div>
+    <div><p>I’m pursuing a BSc in Computer Science and Engineering at BRAC University, with expected graduation in 2027. I’m interested in research and software internships where I can build, test, and evaluate ideas.</p>
+    <dl class="skills"><div><dt>Software</dt><dd>React, TypeScript, Java, Spring Boot, SQL</dd></div><div><dt>ML &amp; data</dt><dd>Python, BERT, FAISS, scikit-learn</dd></div><div><dt>Graphics</dt><dd>Python, PyOpenGL</dd></div></dl>
+    <p class="current"><strong>In progress</strong> · A Python tool that removes duplicate rows, flags missing values, and exports a cleaned CSV.</p></div>
+  </div></section>
+</main>
+<footer class="wrap footer"><div><p class="eyebrow">Research &amp; software internships</p><h2>Aivee Aktar</h2></div><a class="button primary" href="aivee-aktar-resume.pdf" download>Download résumé</a></footer>
+<dialog id="case-study" aria-labelledby="case-title"><div class="dialog-top"><span class="eyebrow">Case study</span><button class="button close" type="button" autofocus>Close</button></div><div id="case-content"></div></dialog>
+</body>
+</html>
