@@ -40,3 +40,35 @@ dialog{border:1px solid var(--ink);background:var(--paper);color:var(--ink);widt
 .console { color: #ffe2c1; }
 .skills > div, .current { border-color: var(--line); }
 dialog::backdrop { background: #090a1bc9; }
+
+.hero .hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.hero .hero-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 5px 12px;
+  border: 1px solid #52536c;
+  border-radius: 4px;
+  color: #f3f2ee;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.hero .hero-links a:hover,
+.hero .hero-links a:focus-visible {
+  background: #292a43;
+  border-color: #a5a6bf;
+}
+
+.hero .hero-links a:focus-visible {
+  outline: 2px solid #f3f2ee;
+  outline-offset: 3px;
+}
