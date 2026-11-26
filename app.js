@@ -33,6 +33,7 @@ function showCase() {
     if (dialog.open) dialog.close();
     return;
   }
+
   caseContent.innerHTML = `
     ${projectArt(project)}
     <p class="caption">Project illustration</p>
@@ -46,6 +47,7 @@ function showCase() {
       <div><dt>Implementation</dt><dd>${project.process}</dd></div>
       <div><dt>Outcome</dt><dd>${project.result}</dd></div>
     </dl>`;
+
   dialog.scrollTop = 0;
   if (!dialog.open) dialog.showModal();
 }
@@ -57,36 +59,45 @@ document.addEventListener('click', event => {
 });
 
 dialog.querySelector('.close').addEventListener('click', () => dialog.close());
+
 dialog.addEventListener('close', () => {
   if (dialog.open) return;
   if (projects.some(item => `#${item.id}` === location.hash)) {
     history.replaceState(null, '', `${location.pathname}${location.search}`);
   }
+
   const previousOpener = opener;
   opener = null;
   previousOpener?.focus({ preventScroll: true });
 });
+
 window.addEventListener('hashchange', showCase);
 showCase();
 
 for (const card of document.querySelectorAll('.specimen')) {
   card.addEventListener('dragstart', event => {
     activeCard = card;
-    event.dataTransfer.effectAllowed = 'link';
+    event.dataTransfer.effectAllowed = 'copy';
     event.dataTransfer.setData('text/plain', card.dataset.project);
   });
+
   card.addEventListener('dragend', () => {
     activeCard = null;
     dropZone.classList.remove('ready');
   });
 }
+
 dropZone.addEventListener('dragover', event => {
   if (!activeCard) return;
   event.preventDefault();
-  event.dataTransfer.dropEffect = 'link';
+  event.dataTransfer.dropEffect = 'copy';
   dropZone.classList.add('ready');
 });
-dropZone.addEventListener('dragleave', () => dropZone.classList.remove('ready'));
+
+dropZone.addEventListener('dragleave', () => {
+  dropZone.classList.remove('ready');
+});
+
 dropZone.addEventListener('drop', event => {
   if (!activeCard) return;
   event.preventDefault();
