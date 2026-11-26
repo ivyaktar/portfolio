@@ -2,8 +2,8 @@ const gallery = document.querySelector('#projects');
 const dialog = document.querySelector('#case-study');
 const caseContent = document.querySelector('#case-content');
 const dropZone = document.querySelector('#card-drop');
-const cards = [...document.querySelectorAll('.specimen')];
-const projectDragType = 'application/x-portfolio-project';
+const cards = document.querySelectorAll('.specimen');
+
 let opener = null;
 
 function projectArt(project) {
@@ -11,7 +11,8 @@ function projectArt(project) {
 }
 
 function stackList(project) {
-  return `<ul class="tags" aria-label="Technologies">${project.stack.map(tool => `<li>${tool}</li>`).join('')}</ul>`;
+  const items = project.stack.map(tool => `<li>${tool}</li>`).join('');
+  return `<ul class="tags" aria-label="Technologies">${items}</ul>`;
 }
 
 gallery.innerHTML = projects.map(project => `
@@ -26,7 +27,8 @@ gallery.innerHTML = projects.map(project => `
       </div>
     </a>
     ${stackList(project)}
-  </article>`).join('');
+  </article>
+`).join('');
 
 function showCase() {
   const project = projects.find(item => `#${item.id}` === location.hash);
@@ -50,14 +52,33 @@ function showCase() {
       <div><dt>Outcome</dt><dd>${project.result}</dd></div>
     </dl>`;
 
-  dialog.scrollTop = 0;
   if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+}
+
+function openCase(link) {
+  opener = link;
+  const hash = `#${link.dataset.project}`;
+
+  if (location.hash !== hash) {
+    history.pushState(null, '', hash);
+  }
+
+  showCase();
 }
 
 document.addEventListener('click', event => {
+  if (event.target === dialog) {
+    dialog.close();
+    return;
+  }
+
   const link = event.target.closest('[data-project]');
-  if (link) opener = link;
-  if (event.target === dialog) dialog.close();
+  if (!link || event.defaultPrevented) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+  event.preventDefault();
+  openCase(link);
 });
 
 dialog.querySelector('.close').addEventListener('click', () => {
@@ -67,7 +88,7 @@ dialog.querySelector('.close').addEventListener('click', () => {
 dialog.addEventListener('close', () => {
   if (dialog.open) return;
 
-  if (projects.some(item => `#${item.id}` === location.hash)) {
+  if (projects.some(project => `#${project.id}` === location.hash)) {
     history.replaceState(null, '', `${location.pathname}${location.search}`);
   }
 
@@ -79,46 +100,63 @@ dialog.addEventListener('close', () => {
 window.addEventListener('hashchange', showCase);
 showCase();
 
-for (const card of cards) {
-  card.addEventListener('dragstart', event => {
-    event.dataTransfer.effectAllowed = 'copy';
-    event.dataTransfer.setData(projectDragType, card.dataset.project);
-    event.dataTransfer.setData('text/plain', card.dataset.project);
-  });
+function isOverDropZone(event) {
+  const box = dropZone.getBoundingClientRect();
 
-  card.addEventListener('dragend', () => {
-    dropZone.classList.remove('ready');
-  });
+  return event.clientX >= box.left
+    && event.clientX <= box.right
+    && event.clientY >= box.top
+    && event.clientY <= box.bottom;
 }
 
-dropZone.addEventListener('dragover', event => {
-  if (!event.dataTransfer.types.includes(projectDragType)) return;
+for (const card of cards) {
+  let drag = null;
+  let suppressClick = false;
 
-  event.preventDefault();
-  event.dataTransfer.dropEffect = 'copy';
-  dropZone.classList.add('ready');
-});
+  card.draggable = false;
+  card.addEventListener('dragstart', event => event.preventDefault());
 
-dropZone.addEventListener('dragleave', () => {
-  dropZone.classList.remove('ready');
-});
+  card.addEventListener('pointerdown', event => {
+    suppressClick = false;
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
 
-dropZone.addEventListener('drop', event => {
-  dropZone.classList.remove('ready');
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+    card.setPointerCapture(event.pointerId);
+  });
 
-  if (!event.dataTransfer.types.includes(projectDragType)) return;
-  event.preventDefault();
+  card.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
 
-  const projectId = event.dataTransfer.getData(projectDragType);
-  const card = cards.find(item => item.dataset.project === projectId);
-  if (!card) return;
+    if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 6) {
+      drag.moved = true;
+    }
 
-  opener = card;
-  const hash = `#${projectId}`;
+    dropZone.classList.toggle('ready', drag.moved && isOverDropZone(event));
+  });
 
-  if (location.hash !== hash) {
-    history.pushState(null, '', hash);
-  }
+  card.addEventListener('pointerup', event => {
+    if (drag?.id !== event.pointerId) return;
 
-  showCase();
-});
+    const moved = drag.moved
+      || Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 6;
+    const dropped = moved && isOverDropZone(event);
+
+    drag = null;
+    dropZone.classList.remove('ready');
+    suppressClick = moved;
+
+    if (dropped) openCase(card);
+  });
+
+  card.addEventListener('lostpointercapture', () => {
+    drag = null;
+    dropZone.classList.remove('ready');
+  });
+
+  card.addEventListener('click', event => {
+    if (!suppressClick || event.detail === 0) return;
+
+    suppressClick = false;
+    event.preventDefault();
+  });
+}

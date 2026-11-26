@@ -72,3 +72,7 @@ dialog::backdrop { background: #090a1bc9; }
   outline: 2px solid #f3f2ee;
   outline-offset: 3px;
 }
+
+.hero .hero-links {
+  margin-top: 24px;
+}
