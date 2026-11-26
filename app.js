@@ -2,7 +2,8 @@ const gallery = document.querySelector('#projects');
 const dialog = document.querySelector('#case-study');
 const caseContent = document.querySelector('#case-content');
 const dropZone = document.querySelector('#card-drop');
-let activeCard = null;
+const cards = [...document.querySelectorAll('.specimen')];
+const projectDragType = 'application/x-portfolio-project';
 let opener = null;
 
 function projectArt(project) {
@@ -29,6 +30,7 @@ gallery.innerHTML = projects.map(project => `
 
 function showCase() {
   const project = projects.find(item => `#${item.id}` === location.hash);
+
   if (!project) {
     if (dialog.open) dialog.close();
     return;
@@ -58,10 +60,13 @@ document.addEventListener('click', event => {
   if (event.target === dialog) dialog.close();
 });
 
-dialog.querySelector('.close').addEventListener('click', () => dialog.close());
+dialog.querySelector('.close').addEventListener('click', () => {
+  dialog.close();
+});
 
 dialog.addEventListener('close', () => {
   if (dialog.open) return;
+
   if (projects.some(item => `#${item.id}` === location.hash)) {
     history.replaceState(null, '', `${location.pathname}${location.search}`);
   }
@@ -74,21 +79,21 @@ dialog.addEventListener('close', () => {
 window.addEventListener('hashchange', showCase);
 showCase();
 
-for (const card of document.querySelectorAll('.specimen')) {
+for (const card of cards) {
   card.addEventListener('dragstart', event => {
-    activeCard = card;
     event.dataTransfer.effectAllowed = 'copy';
+    event.dataTransfer.setData(projectDragType, card.dataset.project);
     event.dataTransfer.setData('text/plain', card.dataset.project);
   });
 
   card.addEventListener('dragend', () => {
-    activeCard = null;
     dropZone.classList.remove('ready');
   });
 }
 
 dropZone.addEventListener('dragover', event => {
-  if (!activeCard) return;
+  if (!event.dataTransfer.types.includes(projectDragType)) return;
+
   event.preventDefault();
   event.dataTransfer.dropEffect = 'copy';
   dropZone.classList.add('ready');
@@ -99,9 +104,21 @@ dropZone.addEventListener('dragleave', () => {
 });
 
 dropZone.addEventListener('drop', event => {
-  if (!activeCard) return;
-  event.preventDefault();
-  opener = activeCard;
   dropZone.classList.remove('ready');
-  location.hash = activeCard.dataset.project;
+
+  if (!event.dataTransfer.types.includes(projectDragType)) return;
+  event.preventDefault();
+
+  const projectId = event.dataTransfer.getData(projectDragType);
+  const card = cards.find(item => item.dataset.project === projectId);
+  if (!card) return;
+
+  opener = card;
+  const hash = `#${projectId}`;
+
+  if (location.hash !== hash) {
+    history.pushState(null, '', hash);
+  }
+
+  showCase();
 });
